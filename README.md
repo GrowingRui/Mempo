@@ -49,7 +49,7 @@ Every one of the **6,318 words**, including **190 phrasal verbs**, has Chinese (
   - Links to Cambridge's free official sample papers.
 - **"Don't know" list**: words you missed, to practise until you know them on two different days.
 - **Trouble words**: the words you keep forgetting, worst first.
-- **My list**: star ☆ any word to practise it whenever you like.
+- **My list**: star ☆ any word to practise it whenever you like. **Share** it as a link or QR code: whoever opens it can add the same words to their own list (handy for a teacher and a class). Only the words are shared, not your progress.
 - **My note**: write your own memory trick on any word. It shows on the card, and the word list can search it.
 - **Phrasal verbs**: the ones for your level, to study and practise on their own.
 - **Read a text**: paste an article, an exam text or song lyrics. Mempo marks every B2–C2 word in it and shows which ones you know.
