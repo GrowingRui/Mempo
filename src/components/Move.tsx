@@ -1,14 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { encode } from "uqr";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Dialog, primaryButton as primary, QrCode, secondaryButton as secondary } from "./Dialog";
 import { useT } from "../i18n";
 import type { Backup } from "../lib/backup";
 import { formatCode, moveLink, normalizeCode, receiveProgress, sendProgress, supportsMove, type Sent } from "../lib/move";
 import type { Progress } from "../lib/types";
-import { useCloseOnBack } from "../lib/nav";
 
 const button = "press min-w-0 flex-1 rounded-2xl border-2 border-line bg-card px-2 py-3 font-display text-base font-bold min-[400px]:text-lg disabled:opacity-50";
-const primary = "press w-full rounded-2xl bg-brand py-3 font-display text-lg font-bold text-white [--edge:var(--color-brand-edge)] disabled:opacity-60";
-const secondary = "press w-full rounded-2xl border-2 border-line bg-card py-3 font-display text-lg font-bold [--edge:var(--color-line-edge)]";
 
 /** Settings → "Move to another device": the two buttons and their dialogs. */
 export default function MoveRow({ progress, incoming, onReceived }: { progress: Progress; incoming: string | null; onReceived: (b: Backup) => void }) {
@@ -39,48 +36,6 @@ export default function MoveRow({ progress, incoming, onReceived }: { progress: 
         />
       )}
     </>
-  );
-}
-
-function Dialog({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
-  useCloseOnBack(onClose);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
-  return (
-    <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-deep/55 p-5" onClick={onClose}>
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="move-title"
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-sm rounded-[28px] border-2 border-line bg-card p-6 text-center shadow-[0_8px_0_var(--color-line-edge)]"
-      >
-        <h2 id="move-title" className="font-display text-2xl font-extrabold">
-          {title}
-        </h2>
-        {children}
-      </div>
-    </div>
-  );
-}
-
-/** Black squares on white, always (also in dark mode): phone cameras read that best. */
-function QrCode({ text, label }: { text: string; label: string }) {
-  const { size, path } = useMemo(() => {
-    const qr = encode(text, { ecc: "M", border: 2 });
-    let d = "";
-    qr.data.forEach((row, y) => row.forEach((dark, x) => dark && (d += `M${x} ${y}h1v1h-1z`)));
-    return { size: qr.size, path: d };
-  }, [text]);
-  return (
-    <svg viewBox={`0 0 ${size} ${size}`} role="img" aria-label={label} shapeRendering="crispEdges" className="mx-auto mt-4 w-full max-w-60 rounded-2xl bg-white">
-      <path d={path} fill="#000" />
-    </svg>
   );
 }
 
