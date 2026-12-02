@@ -6,6 +6,7 @@ import { NotesProvider } from "./components/WordNote";
 import { WordPeekProvider } from "./components/WordPeek";
 import { HTML_LANG, LangProvider } from "./i18n";
 import { takeCodeFromUrl } from "./lib/move";
+import { takeListFromUrl } from "./lib/share";
 import { nav, type Screen } from "./lib/nav";
 import { syncReminder, studyInfo } from "./lib/reminder";
 import { setNote } from "./lib/notes";
@@ -52,8 +53,12 @@ export default function App() {
   const [progress, setProgress] = useState<Progress>(loadProgress);
   // Opened from a "Move to another device" QR code: go straight to Settings, which asks before replacing anything.
   const [moveCode] = useState(takeCodeFromUrl);
+  // Opened from a shared word list link: go to My list, which asks before adding the words.
+  const [sharedList] = useState(takeListFromUrl);
   // Screens live in the browser history, so the phone's Back button goes back inside the app (src/lib/nav.ts).
-  const [screen, setScreen] = useState<Screen>(() => nav().start(moveCode !== null ? { name: "settings" } : undefined));
+  const [screen, setScreen] = useState<Screen>(() =>
+    nav().start(moveCode !== null ? { name: "settings" } : sharedList ? { name: "mylist" } : undefined),
+  );
   useEffect(() => nav().listen(setScreen), []);
   const go = (next: Screen) => nav().go(next);
 
@@ -115,7 +120,7 @@ export default function App() {
         ) : screen.name === "dontknow" ? (
           <DontKnow progress={progress} setProgress={setProgress} onPractise={() => go({ name: "study", mode: "dontknow" })} onBack={back} />
         ) : screen.name === "mylist" ? (
-          <MyList progress={progress} setProgress={setProgress} onPractise={() => go({ name: "study", mode: "mylist" })} onBack={back} />
+          <MyList progress={progress} setProgress={setProgress} onPractise={() => go({ name: "study", mode: "mylist" })} onBack={back} incoming={sharedList} />
         ) : screen.name === "phrasal" ? (
           <Phrasal progress={progress} setProgress={setProgress} onPractise={() => go({ name: "study", mode: "phrasal" })} onBack={back} />
         ) : screen.name === "reader" ? (

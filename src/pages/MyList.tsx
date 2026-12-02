@@ -1,10 +1,12 @@
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import Mascot from "../components/Mascot";
 import ScreenHeader from "../components/ScreenHeader";
+import { ImportDialog, PasteDialog, ShareDialog } from "../components/ShareList";
 import WordRow from "../components/WordRow";
 import { useT } from "../i18n";
 import { inMyList, myListIds, toggleMyList } from "../lib/mylist";
 import { norm, searchIndex, searchWords } from "../lib/search";
+import { addToMyList, type SharedList } from "../lib/share";
 import type { Progress, Word } from "../lib/types";
 import { loadAllWords } from "../lib/words";
 
@@ -16,15 +18,20 @@ interface Props {
   setProgress: (fn: (p: Progress) => Progress) => void;
   onPractise: () => void;
   onBack: () => void;
+  /** A list from a shared link this page was opened with: asks before adding it. */
+  incoming?: SharedList | null;
 }
 
 /** My list: the words the user starred (most recent first), a search to add more, and "Practise these". */
-export default function MyList({ progress, setProgress, onPractise, onBack }: Props) {
+export default function MyList({ progress, setProgress, onPractise, onBack, incoming }: Props) {
   const t = useT();
   const [words, setWords] = useState<Word[]>();
   const [error, setError] = useState<string>();
   const [query, setQuery] = useState("");
   const q = norm(useDeferredValue(query).trim());
+  const [dialog, setDialog] = useState<"share" | "paste" | null>(null);
+  const [shared, setShared] = useState<SharedList | null>(incoming ?? null);
+  const [added, setAdded] = useState(0);
 
   useEffect(() => {
     loadAllWords()
@@ -51,8 +58,52 @@ export default function MyList({ progress, setProgress, onPractise, onBack }: Pr
 
   return (
     <main className="flex flex-1 flex-col">
-      <ScreenHeader title={t.myList.title} onBack={onBack} />
+      <ScreenHeader title={t.myList.title} onBack={onBack}>
+        {list.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setDialog("share")}
+            className="press flex items-center gap-2 rounded-2xl border-2 border-line bg-card px-3.5 py-2 font-display font-bold [--depth:4px] hover:border-brand/40"
+          >
+            <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M12 15V3.5M7.5 8L12 3.5 16.5 8M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5" />
+            </svg>
+            {t.share.button}
+          </button>
+        )}
+      </ScreenHeader>
       <p className="mt-3 font-medium text-muted">{t.myList.intro}</p>
+      <button type="button" onClick={() => setDialog("paste")} className="mt-2 self-start text-sm font-bold text-brand-ink underline underline-offset-4">
+        {t.share.open}
+      </button>
+      {added > 0 && (
+        <p role="status" className="mt-3 rounded-2xl bg-brand-soft px-4 py-2.5 font-semibold text-brand-ink">
+          {t.share.added(added)}
+        </p>
+      )}
+      {dialog === "share" && <ShareDialog ids={list.map((w) => w.id)} onClose={() => setDialog(null)} />}
+      {dialog === "paste" && (
+        <PasteDialog
+          onClose={() => setDialog(null)}
+          onFound={(l) => {
+            setDialog(null);
+            setShared(l);
+          }}
+        />
+      )}
+      {shared && (
+        <ImportDialog
+          list={shared}
+          byId={words ? byId : undefined}
+          progress={progress}
+          onClose={() => setShared(null)}
+          onAdd={(ids) => {
+            setProgress((p) => addToMyList(p, ids));
+            setAdded(ids.length);
+            setShared(null);
+          }}
+        />
+      )}
 
       <section className="mt-5">
         <h2 className="font-display text-lg font-bold">{t.myList.add}</h2>
