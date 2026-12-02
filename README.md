@@ -13,11 +13,13 @@ Mempo is a free web app for learning **B2, C1 and C2 English vocabulary** (the l
 Every one of the **6,318 words**, including **190 phrasal verbs**, has Chinese (中文) and Spanish (Español) translations, example sentences and a British English recording. The app itself can be in English, Chinese or Spanish.
 
 <p align="center">
-  <img src="docs/home.png" alt="Home screen: today's goal, reviews due, level choice and Start button" width="240">
+  <img src="docs/home.png" alt="Today screen: 8 of 20 new words done, Keep going button, reviews due, Don't know list and Word of the day" width="190">
   &nbsp;
-  <img src="docs/card-back.png" alt="A word card showing translations, word forms and example sentences" width="240">
+  <img src="docs/card-back.png" alt="The back of a word card: Chinese, Spanish and English meanings and the word family" width="190">
   &nbsp;
-  <img src="docs/stats.png" alt="Stats screen: a 9 day streak and a chart of the last 14 days" width="240">
+  <img src="docs/practice.png" alt="Practice tab: Don't know, My list, Phrasal verbs, Read a text, Recall and Exam practice" width="190">
+  &nbsp;
+  <img src="docs/stats.png" alt="Stats screen: a 13 day streak, streak freezes and this week's summary" width="190">
 </p>
 
 ## What it does
